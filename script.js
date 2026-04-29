@@ -1,5 +1,5 @@
 const canvas = document.querySelector("#network-canvas");
-const ctx = canvas.getContext("2d");
+const ctx = canvas ? canvas.getContext("2d") : null;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const compactViewport = window.matchMedia("(max-width: 560px)").matches;
 
@@ -8,6 +8,10 @@ let height = 0;
 let points = [];
 
 function resizeCanvas() {
+  if (!canvas || !ctx) {
+    return;
+  }
+
   const ratio = window.devicePixelRatio || 1;
   width = canvas.offsetWidth;
   height = canvas.offsetHeight;
@@ -28,6 +32,10 @@ function resizeCanvas() {
 }
 
 function draw() {
+  if (!canvas || !ctx) {
+    return;
+  }
+
   ctx.clearRect(0, 0, width, height);
 
   for (const point of points) {
@@ -78,7 +86,7 @@ function initReveal() {
     item.classList.add("reveal");
   }
 
-  if (reducedMotion) {
+  if (reducedMotion || !("IntersectionObserver" in window)) {
     for (const item of revealItems) {
       item.classList.add("is-visible");
     }
